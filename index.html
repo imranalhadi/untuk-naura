@@ -1,0 +1,290 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <title>Interactive Pink Love Letter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Georgia:ital@1&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      background: #ffe6f0;
+      overflow-x: hidden;
+    }
+    .heart {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      background-color: #e02470;
+      transform: rotate(-45deg);
+      animation: floatUp linear forwards;
+      pointer-events: none;
+      z-index: 9999;
+      filter: drop-shadow(0 0 2px #d1005a);
+    }
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: #e02470;
+      border-radius: 50%;
+    }
+    .heart::before {
+      top: 0;
+      left: 10px;
+    }
+    .heart::after {
+      top: -10px;
+      left: 0;
+    }
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) rotate(-45deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-350px) rotate(-45deg);
+      }
+    }
+    /* Sparkle style */
+    .sparkle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: radial-gradient(circle at center, #fff0ff, #e02470);
+      border-radius: 50%;
+      filter: drop-shadow(0 0 3px #ff66b2);
+      animation: sparkleAnim 1.5s infinite alternate;
+      pointer-events: none;
+      z-index: 9998;
+    }
+    @keyframes sparkleAnim {
+      0% {
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0.2;
+        transform: scale(1.5);
+      }
+    }
+    /* Envelope button hover effect */
+    #envelopeBtn:hover img {
+      filter: drop-shadow(0 0 8px #ff66b2);
+      cursor: pointer;
+      transform: scale(1.05);
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+    #envelopeBtn img {
+      transition: transform 0.3s ease, filter 0.3s ease;
+      border-radius: 12px;
+      box-shadow: 0 0 8px #ffb6d9aa;
+    }
+    /* Message container styling */
+    #messageContainer {
+      background: #fff0f6;
+      border: 2px solid #ff66b2;
+      box-shadow: 0 0 15px #ff66b2aa;
+      font-size: 1.125rem;
+      line-height: 1.6;
+      border-radius: 16px;
+      max-width: 400px;
+      padding: 2rem;
+      color: #9b095c;
+      user-select: text;
+      animation: fadeInUp 1s ease forwards;
+      opacity: 0;
+      transform: translateY(20px);
+      margin-top: 2rem;
+    }
+    #messageContainer.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Floating pink petals */
+    .petal {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      background: radial-gradient(circle at center, #ffb6d9, #e02470);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      filter: drop-shadow(0 0 3px #d1005a);
+      opacity: 0.8;
+      pointer-events: none;
+      animation: floatPetal linear forwards;
+      z-index: 9997;
+      transform-origin: center;
+    }
+    @keyframes floatPetal {
+      0% {
+        opacity: 0.8;
+        transform: translateY(0) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-400px) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-6 select-none relative">
+  <h1 class="italic text-4xl mb-10 text-pink-700 drop-shadow-md">Imran sent you a letter</h1>
+  <div class="text-pink-600 text-6xl mb-6 select-none animate-bounce">↓</div>
+
+  <button id="envelopeBtn" aria-label="Open letter" class="focus:outline-none">
+    <img
+      id="envelopeImg"
+      
+      src="https://storage.googleapis.com/a1aa/image/e159355e-fd6c-4431-6d9c-0134e44ac276.jpg"
+      width="200"
+      height="140"
+      draggable="false"
+    />
+  </button>
+
+  <p id="instruction" class="text-pink-800 text-lg font-semibold select-none">Press to open</p>
+
+  <div
+    id="messageContainer"
+    class="hidden"
+  >
+    <p>
+      Hallo Naura,<br /><br />
+      Halo Naura gw pengen jujur sesuatu yang udah lama gw simpen. Dari zaman kita masih SMK, gw sebenarnya udah suka sama lu. Sampe sekarang bahkan perasaan itu masih ada. gw ngga tau lu bakal kaget atau ngga, tapi gw cuma pengen lu tau itu, karena gw udah lama banget pendam perasaan ini.<br /><br />
+      With all my heart,<br />
+      Imran 
+    </p>
+  </div>
+
+  <script>
+    const envelopeBtn = document.getElementById('envelopeBtn');
+    const envelopeImg = document.getElementById('envelopeImg');
+    const instruction = document.getElementById('instruction');
+    const messageContainer = document.getElementById('messageContainer');
+
+    let opened = false;
+
+    // Create heart element
+    function createHeart(x, y) {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      heart.style.opacity = 1;
+      heart.style.zIndex = 9999;
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 4000);
+    }
+
+    // Create sparkle element
+    function createSparkle(x, y) {
+      const sparkle = document.createElement('div');
+      sparkle.classList.add('sparkle');
+      sparkle.style.left = x + 'px';
+      sparkle.style.top = y + 'px';
+      sparkle.style.animationDuration = (Math.random() * 1 + 0.5) + 's';
+      sparkle.style.opacity = 1;
+      sparkle.style.zIndex = 9998;
+      document.body.appendChild(sparkle);
+
+      setTimeout(() => {
+        sparkle.remove();
+      }, 1500);
+    }
+
+    // Create petal element
+    function createPetal(x, y, delay) {
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+      petal.style.left = x + 'px';
+      petal.style.top = y + 'px';
+      petal.style.animationDuration = (Math.random() * 5 + 5) + 's';
+      petal.style.animationDelay = delay + 's';
+      petal.style.opacity = 0.8;
+      petal.style.zIndex = 9997;
+      document.body.appendChild(petal);
+
+      setTimeout(() => {
+        petal.remove();
+      }, (parseFloat(petal.style.animationDuration) + parseFloat(delay)) * 1000);
+    }
+
+    // Emit hearts and sparkles from envelope area
+    function emitHeartsAndSparkles() {
+      const count = 100;
+      const rect = envelopeImg.getBoundingClientRect();
+
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const x = rect.left + Math.random() * rect.width;
+          const y = rect.top + Math.random() * rect.height;
+          createHeart(x, y);
+          if (Math.random() < 0.3) {
+            createSparkle(x + Math.random() * 10 - 5, y + Math.random() * 10 - 5);
+          }
+        }, i * 15);
+      }
+    }
+
+    // Emit floating petals from bottom randomly
+    function emitPetals() {
+      const count = 20;
+      const width = window.innerWidth;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const x = Math.random() * width;
+          const y = window.innerHeight + 20;
+          createPetal(x, y, 0);
+        }, i * 500);
+      }
+    }
+
+    envelopeBtn.addEventListener('click', () => {
+      if (opened) return;
+      opened = true;
+
+      // Change envelope image to open letter with pink style
+      envelopeImg.src =
+        
+
+      instruction.textContent = '';
+
+      emitHeartsAndSparkles();
+      emitPetals();
+
+      // Show message after hearts animation
+      setTimeout(() => {
+        messageContainer.classList.remove('hidden');
+        messageContainer.classList.add('show');
+      }, 2500);
+    });
+
+    // Continuous gentle sparkle near the envelope
+    function sparkleAroundEnvelope() {
+      const rect = envelopeImg.getBoundingClientRect();
+      const x = rect.left + rect.width / 2 + (Math.random() * 80 - 40);
+      const y = rect.top + rect.height / 2 + (Math.random() * 80 - 40);
+      createSparkle(x, y);
+    }
+    setInterval(() => {
+      if (!opened) sparkleAroundEnvelope();
+    }, 800);
+  </script>
+</body>
+</html>
